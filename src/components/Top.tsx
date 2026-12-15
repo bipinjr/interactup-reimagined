@@ -141,7 +141,7 @@ export function Hero() {
   const fade = useTransform(scrollY, [0, 600], [1, reduced ? 1 : 0.15]);
   const dialY = useTransform(scrollY, [0, 700], [0, reduced ? 0 : -40]);
   return (
-    <section id="top" aria-labelledby="hero-title" className="grain relative isolate flex min-h-[100svh] flex-col overflow-hidden">
+    <section id="top" aria-labelledby="hero-title" className="relative isolate flex min-h-[100svh] flex-col overflow-hidden">
       <StageCanvas reduced={reduced} />
       <div aria-hidden className="beam pointer-events-none absolute inset-0" />
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(18,12,8,.85)_0%,rgba(18,12,8,.45)_45%,transparent_75%)]" />

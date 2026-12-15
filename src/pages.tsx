@@ -11,7 +11,7 @@ const wrap = "mx-auto max-w-7xl px-5 sm:px-8";
 export function PageHero({ index, kicker, title, accent, intro, aside }: { index: string; kicker: string; title: string; accent?: string; intro: string; aside?: ReactNode }) {
   const reduced = useReducedMotion();
   return (
-    <section className="grain relative isolate overflow-hidden border-b border-white/10 pb-16 pt-36 sm:pb-24 sm:pt-44">
+    <section className="relative isolate overflow-hidden border-b border-white/10 pb-16 pt-36 sm:pb-24 sm:pt-44">
       <div aria-hidden className="pointer-events-none absolute -top-40 left-1/2 -z-10 h-[34rem] w-[60rem] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(212,168,115,.16),transparent)]" />
       <div className={cx(wrap, "grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.55fr)] lg:items-end")}>
         <div>

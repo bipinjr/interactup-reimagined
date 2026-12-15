@@ -9,8 +9,8 @@ export function Reveal({ children, delay = 0, className }: { children: ReactNode
   return (
     <motion.div
       className={className}
-      initial={reduced ? false : { opacity: 0, y: 24, filter: "blur(6px)" }}
-      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      initial={reduced ? false : { opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0, transitionEnd: { transform: "none" } }}
       viewport={{ once: true, margin: "-60px" }}
       transition={{ duration: 0.9, delay, ease: EASE_OUT }}
     >
@@ -88,12 +88,15 @@ export function MotionVideo({ poster, src, label, className }: { poster: string;
   useEffect(() => {
     const v = ref.current;
     if (!v || reduced || failed) return;
+    // Load only while on screen and drop the file when it leaves, so phones never
+    // hold more than the one or two clips in view in memory.
+    const unload = () => { v.pause(); if (v.getAttribute("src")) { v.removeAttribute("src"); v.load(); } };
     const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) { if (!v.src) v.src = src; v.play().catch(() => {}); }
-      else v.pause();
+      if (e.isIntersecting) { if (!v.getAttribute("src")) v.src = src; v.play().catch(() => {}); }
+      else unload();
     }, { threshold: 0.35 });
     io.observe(v);
-    return () => io.disconnect();
+    return () => { io.disconnect(); unload(); };
   }, [src, reduced, failed]);
   return (
     <div className={cx("relative overflow-hidden bg-ink-2", className)}>
