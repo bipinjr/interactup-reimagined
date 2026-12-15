@@ -5,6 +5,7 @@ import { BULLETIN, CAMPUS_BENEFITS, COMMITTEE, FAQ, GALLERY, LINKS, PORTAL, type
 import { cx, ext } from "../lib";
 import { Img, Reveal, SectionHead } from "./ui";
 import { Logo } from "./Top";
+import { PAGES } from "../router";
 
 const wrap = "mx-auto max-w-7xl px-5 sm:px-8";
 const CATS = ["All", ...Array.from(new Set(GALLERY.map((g) => g.cat)))];
@@ -208,7 +209,7 @@ export function Encore() {
         <h2 id="encore-title" className="display mx-auto mt-6 max-w-4xl text-center text-[clamp(2.8rem,8vw,7rem)] leading-[0.9]">The stage is <em className="display-wonk shine pr-[0.08em]">yours.</em></h2>
         <div className="mt-10 flex flex-wrap justify-center gap-3">
           <a {...ext} href={LINKS.whatsapp} className="inline-flex items-center gap-2 rounded-full bg-spot px-7 py-4 text-lg font-medium text-ink transition hover:bg-spot-2">Join free on WhatsApp <ArrowUpRight className="size-5" aria-hidden /></a>
-          <a href="#booth" className="inline-flex items-center gap-2 rounded-full border border-white/20 px-7 py-4 text-lg font-medium transition hover:border-paper">Try the booth first</a>
+          <a href="/booth" className="inline-flex items-center gap-2 rounded-full border border-white/20 px-7 py-4 text-lg font-medium transition hover:border-paper">Try the booth first</a>
         </div>
         <div className="mt-24">
           <p className="label text-dim">Application portal</p>
@@ -231,8 +232,11 @@ export function Encore() {
 export function Footer() {
   return (
     <footer className="border-t border-white/10 py-12">
-      <div className={cx(wrap, "flex flex-col gap-8 md:flex-row md:items-center md:justify-between")}>
+      <div className={cx(wrap, "flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between")}>
         <Logo />
+        <nav aria-label="Pages" className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-dim">
+          {PAGES.map((p) => <a key={p.path} href={p.path} className="transition hover:text-paper">{p.label}</a>)}
+        </nav>
         <nav aria-label="Social" className="flex gap-6 text-sm text-dim">
           <a {...ext} href={LINKS.linkedin} className="hover:text-paper">LinkedIn</a>
           <a {...ext} href={LINKS.instagram} className="hover:text-paper">Instagram</a>

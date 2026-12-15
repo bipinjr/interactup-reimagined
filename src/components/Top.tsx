@@ -5,14 +5,9 @@ import { ECOSYSTEMS, FORMATS, LINKS, LOGO, PORTAL, STATS } from "../data";
 import { cx, ext, useReducedMotion } from "../lib";
 import StageCanvas from "./StageCanvas";
 import { Img, SplitWords } from "./ui";
+import { PAGES, goTo, usePath } from "../router";
 
-const NAV = [
-  { href: "#booth", label: "Speaker booth" },
-  { href: "#circles", label: "Circles" },
-  { href: "#archive", label: "Archive" },
-  { href: "#campus", label: "For campuses" },
-  { href: "#company", label: "Committee" },
-];
+const NAV = PAGES.filter((p) => p.path !== "/").map((p) => ({ href: p.path, label: p.label }));
 
 export function Logo({ className }: { className?: string }) {
   return (
@@ -23,25 +18,11 @@ export function Logo({ className }: { className?: string }) {
   );
 }
 
-function useActiveSection(ids: string[]) {
-  const [active, setActive] = useState("");
-  useEffect(() => {
-    const els = ids.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => { if (e.isIntersecting) setActive(e.target.id); });
-    }, { rootMargin: "-45% 0px -50% 0px" });
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, [ids]);
-  return active;
-}
-
-const NAV_IDS = NAV.map((n) => n.href.slice(1));
-
 export function Nav({ onSearch }: { onSearch: () => void }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const active = useActiveSection(NAV_IDS);
+  const path = usePath();
+  useEffect(() => setOpen(false), [path]);
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 24);
     on();
@@ -60,19 +41,23 @@ export function Nav({ onSearch }: { onSearch: () => void }) {
         </p>
       </div>
       <nav aria-label="Main" className={cx("glass mx-3 flex h-16 items-center gap-3 rounded-2xl pl-3 pr-2 transition-all duration-500 sm:mx-6 xl:mx-auto xl:max-w-6xl", scrolled ? "mt-2" : "mt-3")}>
-        <a href="#top" aria-label="InteractUp home" className="flex items-center gap-3 rounded-xl py-1.5 pr-2">
+        <a href="/" aria-label="InteractUp home" className="flex items-center gap-3 rounded-xl py-1.5 pr-2">
           <Logo />
           <span className="hidden border-l border-white/10 pl-3 font-mono text-[10px] uppercase tracking-[0.28em] text-dim-2 xl:block">Step on stage</span>
         </a>
-        <ul className="mx-auto hidden items-center gap-0.5 rounded-xl border border-white/5 bg-black/25 p-1 font-mono text-[12px] lg:flex">
-          {NAV.map((n) => (
-            <li key={n.href}>
-              <a href={n.href} aria-current={active === n.href.slice(1) ? "true" : undefined}
-                className={cx("block rounded-lg px-3 py-1.5 transition", active === n.href.slice(1) ? "bg-white/10 text-paper shadow-[inset_0_0_0_1px_rgba(255,236,210,.08)]" : "text-dim hover:bg-white/5 hover:text-paper")}>
-                {n.label}
-              </a>
-            </li>
-          ))}
+        <ul className="relative mx-auto hidden items-center gap-0.5 rounded-xl border border-white/5 bg-black/25 p-1 font-mono text-[12px] lg:flex">
+          {NAV.map((n) => {
+            const on = path === n.href;
+            return (
+              <li key={n.href} className="relative">
+                {on && <motion.span layoutId="nav-pill" aria-hidden className="absolute inset-0 rounded-lg bg-white/10 shadow-[inset_0_0_0_1px_rgba(255,236,210,.1)]" transition={{ type: "spring", stiffness: 420, damping: 36 }} />}
+                <a href={n.href} aria-current={on ? "page" : undefined}
+                  className={cx("relative block rounded-lg px-2.5 py-1.5 transition xl:px-3", on ? "text-paper" : "text-dim hover:bg-white/5 hover:text-paper")}>
+                  {n.label}
+                </a>
+              </li>
+            );
+          })}
         </ul>
         <div className="ml-auto flex items-center gap-2 lg:ml-0">
           <button onClick={onSearch} className="hidden items-center gap-2 rounded-xl border border-white/10 bg-black/20 px-3 py-2 text-sm text-dim transition hover:border-white/25 hover:text-paper sm:flex" aria-label="Search everything (Ctrl or Cmd + K)">
@@ -92,10 +77,10 @@ export function Nav({ onSearch }: { onSearch: () => void }) {
               <Logo />
               <button onClick={() => setOpen(false)} className="grid size-11 place-items-center rounded-xl border border-white/10" aria-label="Close menu"><X className="size-5" aria-hidden /></button>
             </div>
-            <ul className="mt-12 space-y-2">
+            <ul className="mt-10 space-y-1">
               {NAV.map((n, i) => (
                 <motion.li key={n.href} initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.05 * i }}>
-                  <a href={n.href} onClick={() => setOpen(false)} className="display flex items-baseline gap-4 py-2 text-4xl">
+                  <a href={n.href} onClick={() => setOpen(false)} aria-current={path === n.href ? "page" : undefined} className={cx("display flex items-baseline gap-4 py-2 text-4xl transition", path === n.href ? "text-spot-2" : "text-paper")}>
                     <span className="font-mono text-xs text-spot">0{i + 1}</span>{n.label}
                   </a>
                 </motion.li>
@@ -115,7 +100,7 @@ export function Nav({ onSearch }: { onSearch: () => void }) {
 function Dial() {
   const ticks = Array.from({ length: 60 }, (_, i) => i);
   return (
-    <a href="#booth" aria-label="Open the 30-second speaker booth" className="group relative mx-auto block aspect-square w-full max-w-[380px]">
+    <a href="/booth" aria-label="Open the 30-second speaker booth" className="group relative mx-auto block aspect-square w-full max-w-[380px]">
       <div className="absolute -inset-10 rounded-full bg-[radial-gradient(circle,rgba(212,168,115,.22),transparent_65%)] blur-2xl" aria-hidden />
       <div className="gild-ring absolute inset-0 rounded-full p-[9px] shadow-[0_40px_80px_-30px_rgba(0,0,0,.95)]" aria-hidden>
         <div className="h-full w-full rounded-full bg-[radial-gradient(circle_at_50%_32%,#2c2018,#0e0906_72%)] shadow-[inset_0_0_0_1px_rgba(255,236,210,.14),inset_0_14px_40px_rgba(0,0,0,.85)]" />
@@ -183,7 +168,7 @@ export function Hero() {
             <li className="flex items-center gap-2"><Ticket className="size-4 text-spot" aria-hidden />Free, always</li>
           </motion.ul>
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8, duration: 0.9 }} className="mt-9 flex flex-wrap items-center gap-3">
-            <a href="#booth" className="press group inline-flex items-center gap-3 rounded-xl bg-paper px-6 py-3.5 font-medium text-ink shadow-[0_10px_30px_-10px_rgba(241,220,182,.45)] transition hover:bg-spot-2">
+            <a href="/booth" className="press group inline-flex items-center gap-3 rounded-xl bg-paper px-6 py-3.5 font-medium text-ink shadow-[0_10px_30px_-10px_rgba(241,220,182,.45)] transition hover:bg-spot-2">
               Take the 30-second stage
               <ArrowRight className="size-5 transition group-hover:translate-x-1" aria-hidden />
             </a>
@@ -191,7 +176,7 @@ export function Hero() {
               Join the community <ArrowUpRight className="size-4" aria-hidden />
             </a>
           </motion.div>
-          <motion.a initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.95, duration: 0.9 }} href="#circles" className="group mt-4 flex max-w-md items-center gap-4 rounded-xl border border-spot/25 bg-ink/40 px-4 py-3 backdrop-blur transition hover:border-spot/60">
+          <motion.a initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.95, duration: 0.9 }} href="/programmes" className="group mt-4 flex max-w-md items-center gap-4 rounded-xl border border-spot/25 bg-ink/40 px-4 py-3 backdrop-blur transition hover:border-spot/60">
             <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-spot/30 text-spot"><BookOpen className="size-4" aria-hidden /></span>
             <span className="min-w-0 flex-1">
               <span className="block font-medium">13 ecosystems, one roof</span>
@@ -248,13 +233,14 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
   const [active, setActive] = useState(0);
   const input = useRef<HTMLInputElement>(null);
   const items: Item[] = useMemo(() => [
-    ...NAV.map((n) => ({ group: "Go to", label: n.label, hint: "Section", href: n.href, external: false })),
-    { group: "Go to", label: "Find my circle quiz", hint: "Section", href: "#finder", external: false },
-    { group: "Go to", label: "Certificate streak ladder", hint: "Section", href: "#streak", external: false },
-    { group: "Go to", label: "Campus immersion estimator", hint: "Section", href: "#immersion", external: false },
-    { group: "Go to", label: "FAQ", hint: "Section", href: "#faq", external: false },
+    ...NAV.map((n) => ({ group: "Go to", label: n.label, hint: "Page", href: n.href, external: false })),
+    { group: "Go to", label: "Home", hint: "Page", href: "/", external: false },
+    { group: "Go to", label: "Find my circle quiz", hint: "Speaker booth page", href: "/booth#finder", external: false },
+    { group: "Go to", label: "Certificate streak ladder", hint: "Programmes page", href: "/programmes#streak", external: false },
+    { group: "Go to", label: "Campus immersion estimator", hint: "For campuses page", href: "/campus#immersion", external: false },
+    { group: "Go to", label: "FAQ", hint: "Contact page", href: "/contact#faq", external: false },
     ...PORTAL.map((p) => ({ group: "Apply", label: p.name, hint: p.body, href: p.href, external: true })),
-    ...ECOSYSTEMS.map((e) => ({ group: "Programmes", label: e.name, hint: e.kicker, href: `#eco-${e.id}`, external: false })),
+    ...ECOSYSTEMS.map((e) => ({ group: "Programmes", label: e.name, hint: e.kicker, href: `/programmes#eco-${e.id}`, external: false })),
     { group: "Follow", label: "LinkedIn", hint: "InteractUp on LinkedIn", href: LINKS.linkedin, external: true },
     { group: "Follow", label: "Instagram", hint: "@interactup", href: LINKS.instagram, external: true },
   ], []);
@@ -269,7 +255,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
   const go = (i: Item) => {
     onClose();
     if (i.external) window.open(i.href, "_blank", "noopener,noreferrer");
-    else setTimeout(() => document.querySelector(i.href)?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+    else setTimeout(() => goTo(i.href), 60);
   };
 
   return (
