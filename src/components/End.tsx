@@ -128,6 +128,20 @@ export function Campus({ head = true }: { head?: boolean }) {
   );
 }
 
+function Monogram({ name }: { name: string }) {
+  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w.charAt(0)).join("").toUpperCase();
+  return (
+    <div className="relative grid aspect-[4/5] w-full place-items-center overflow-hidden bg-[radial-gradient(120%_80%_at_50%_0%,#4a3a2a_0%,#231a14_55%,#15110e_100%)] transition duration-700 group-hover:scale-105">
+      <div aria-hidden className="absolute inset-x-0 top-0 h-2/3 bg-[radial-gradient(40%_60%_at_50%_0%,rgba(226,182,116,0.28),transparent)]" />
+      <div aria-hidden className="absolute inset-3 rounded-xl border border-spot/15" />
+      <div className="relative grid size-28 place-items-center rounded-full border border-spot/40 bg-ink/40 shadow-[0_0_60px_-10px_rgba(226,182,116,0.45)] backdrop-blur-sm">
+        <span className="display text-5xl tracking-wide text-spot">{initials}</span>
+      </div>
+      <span className="label absolute bottom-4 text-[10px] text-dim-2">InteractUp committee</span>
+    </div>
+  );
+}
+
 export function Committee({ head = true }: { head?: boolean }) {
   return (
     <section id="company" aria-labelledby="company-title" className="scroll-mt-16 py-24 sm:py-32">
@@ -139,7 +153,7 @@ export function Committee({ head = true }: { head?: boolean }) {
               <li className="group">
                 <div className={cx("relative overflow-hidden rounded-2xl bg-ink-3", i < 2 ? "ring-1 ring-spot/40" : "")}>
                   <Img src={m.img} alt={m.name} className="aspect-[4/5] w-full object-cover grayscale transition duration-700 group-hover:scale-105 group-hover:grayscale-0"
-                    fallback={<div className="grid aspect-[4/5] w-full place-items-center bg-gradient-to-br from-ink-3 to-[#3a2d22]"><span className="display text-6xl text-spot/70">{m.name.charAt(0)}</span></div>} />
+                    fallback={<Monogram name={m.name} />} />
                   {i < 2 && <span className="label absolute left-3 top-3 rounded-full bg-spot px-2.5 py-1 text-ink">{m.role}</span>}
                 </div>
                 <p className="display mt-4 text-xl">{m.name}</p>
