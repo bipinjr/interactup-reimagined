@@ -66,4 +66,4 @@ GitHub Actions lints, type-checks and builds every push to `main` and every pull
 
 ## Credits
 
-Content, photos and clips belong to [InteractUp](https://interactup.in). Design and code by Bipin A (Team entry for the InteractUp Nexus National Hackathon).
+Content, photos and clips belong to [InteractUp](https://interactup.in). Design and code by Bipin A for the InteractUp Nexus National Hackathon.
