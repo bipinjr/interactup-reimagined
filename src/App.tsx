@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { CommandPalette, Hero, Marquee, Nav } from "./components/Top";
 import { BoothSection, Ecosystems, Finder, LiveProjects, NowOnStage, Pathways, Streak } from "./components/Middle";
+import { ScrollProgress } from "./components/ui";
 import { Bulletin, Campus, Committee, Encore, Footer, Gallery } from "./components/End";
 
 export default function App() {
@@ -19,6 +20,7 @@ export default function App() {
   return (
     <>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-spot focus:px-4 focus:py-2 focus:text-ink">Skip to content</a>
+      <ScrollProgress />
       <Nav onSearch={() => setSearch(true)} />
       <main id="main" className="grain">
         <Hero />

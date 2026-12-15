@@ -19,6 +19,7 @@
   --color-dim: #ab9c8a;
   --color-dim-2: #7a6b5c;
   --color-bronze: #8e6845;
+  --color-ember: #e07a45;
   --font-display: "Cormorant Garamond", Georgia, serif;
   --font-sans: "Inter Tight Variable", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
@@ -47,6 +48,13 @@
     content: ""; pointer-events: none; position: fixed; inset: 0; z-index: 60; opacity: .06; mix-blend-mode: overlay;
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   }
+  .press { transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 200ms ease, border-color 200ms ease, color 200ms ease; }
+  .press:active { transform: scale(0.97); }
+  .glow { position: relative; isolation: isolate; }
+  .glow::before { content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1; opacity: 0; transition: opacity 300ms ease;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgb(212 168 115 / .16), transparent 45%); }
+  @media (hover: hover) and (pointer: fine) { .glow:hover::before { opacity: 1; } }
+  .shine { background: linear-gradient(100deg, #f7ead3 20%, #fff8ea 40%, #d4a873 50%, #f7ead3 70%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 6s ease-in-out infinite; }
   .ticket {
     --r: 12px;
     mask: radial-gradient(circle var(--r) at 0 70%, #0000 98%, #000) left / 51% 100% no-repeat,
@@ -55,6 +63,7 @@
 }
 
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes shine { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0% 0; } }
 @keyframes blink { 50% { opacity: 0; } }
 @utility animate-marquee { animation: marquee 38s linear infinite; }
 @utility animate-blink { animation: blink 1s steps(1) infinite; }

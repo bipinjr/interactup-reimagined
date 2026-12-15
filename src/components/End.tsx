@@ -34,8 +34,9 @@ export function Gallery() {
               <button onClick={() => setOpen(i)} className="group relative block w-full overflow-hidden rounded-2xl bg-ink-3 text-left">
                 <Img src={g.img} alt="" className={cx("w-full object-cover transition duration-700 group-hover:scale-[1.04]", i % 3 === 1 ? "aspect-[4/5]" : "aspect-[4/3]")}
                   fallback={<div className={cx("grid w-full place-items-center bg-gradient-to-br from-ink-3 to-ink-2", i % 3 === 1 ? "aspect-[4/5]" : "aspect-[4/3]")}><span className="display text-5xl text-spot/40">{g.title.charAt(0)}</span></div>} />
-                <span className="absolute inset-0 bg-gradient-to-t from-ink via-ink/20 to-transparent" />
-                <span className="absolute inset-x-0 bottom-0 p-5">
+                <span className="absolute inset-0 bg-gradient-to-t from-ink via-ink/25 to-transparent transition duration-500 group-hover:via-ink/40" />
+                <span aria-hidden className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/5 transition duration-500 group-hover:ring-spot/40" />
+                <span className="absolute inset-x-0 bottom-0 p-5 transition duration-500 ease-[cubic-bezier(.23,1,.32,1)] group-hover:-translate-y-1.5">
                   <span className="label text-spot">{g.cat}</span>
                   <span className="display mt-2 block text-xl leading-tight">{g.title}</span>
                 </span>
@@ -204,7 +205,7 @@ export function Encore() {
       <div aria-hidden className="pointer-events-none absolute left-1/2 top-0 h-[120%] w-[70%] -translate-x-1/2 bg-[radial-gradient(ellipse_at_top,rgba(212,168,115,.22),transparent_60%)]" />
       <div className={cx(wrap, "relative")}>
         <p className="label text-center text-spot">Encore</p>
-        <h2 id="encore-title" className="display mx-auto mt-6 max-w-4xl text-center text-[clamp(2.8rem,8vw,7rem)] leading-[0.9]">The stage is <em className="display-wonk text-spot">yours.</em></h2>
+        <h2 id="encore-title" className="display mx-auto mt-6 max-w-4xl text-center text-[clamp(2.8rem,8vw,7rem)] leading-[0.9]">The stage is <em className="display-wonk shine pr-[0.08em]">yours.</em></h2>
         <div className="mt-10 flex flex-wrap justify-center gap-3">
           <a {...ext} href={LINKS.whatsapp} className="inline-flex items-center gap-2 rounded-full bg-spot px-7 py-4 text-lg font-medium text-ink transition hover:bg-spot-2">Join free on WhatsApp <ArrowUpRight className="size-5" aria-hidden /></a>
           <a href="#booth" className="inline-flex items-center gap-2 rounded-full border border-white/20 px-7 py-4 text-lg font-medium transition hover:border-paper">Try the booth first</a>

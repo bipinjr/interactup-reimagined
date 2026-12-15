@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, ArrowUpRight, Command, Menu, Search, X } from "lucide-react";
+import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
+import { ArrowRight, ArrowUpRight, BookOpen, Command, Globe, Menu, Search, Ticket, Users, X } from "lucide-react";
 import { ECOSYSTEMS, FORMATS, LINKS, LOGO, PORTAL, STATS } from "../data";
 import { cx, ext, useReducedMotion } from "../lib";
 import StageCanvas from "./StageCanvas";
-import { Img } from "./ui";
+import { Img, SplitWords } from "./ui";
 
 const NAV = [
   { href: "#booth", label: "Speaker booth" },
@@ -23,9 +23,25 @@ export function Logo({ className }: { className?: string }) {
   );
 }
 
+function useActiveSection(ids: string[]) {
+  const [active, setActive] = useState("");
+  useEffect(() => {
+    const els = ids.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) setActive(e.target.id); });
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [ids]);
+  return active;
+}
+
+const NAV_IDS = NAV.map((n) => n.href.slice(1));
+
 export function Nav({ onSearch }: { onSearch: () => void }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const active = useActiveSection(NAV_IDS);
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 24);
     on();
@@ -33,21 +49,38 @@ export function Nav({ onSearch }: { onSearch: () => void }) {
     return () => window.removeEventListener("scroll", on);
   }, []);
   return (
-    <header className={cx("fixed inset-x-0 top-0 z-50 transition-all duration-500", scrolled ? "bg-ink/80 backdrop-blur-md border-b border-white/5" : "bg-transparent")}>
-      <nav aria-label="Main" className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-5 sm:px-8">
-        <a href="#top" aria-label="InteractUp home"><Logo /></a>
-        <ul className="ml-6 hidden items-center gap-6 text-sm text-dim lg:flex">
+    <header className="fixed inset-x-0 top-0 z-50">
+      <div className={cx("overflow-hidden border-b border-white/5 bg-ink-2/95 transition-all duration-500", scrolled ? "h-0 border-transparent" : "h-8")}>
+        <p className="flex h-8 items-center justify-center gap-2.5 truncate px-4 font-mono text-[11px] tracking-wide">
+          <span className="text-spot">InteractUp</span>
+          <span className="text-dim-2" aria-hidden>·</span>
+          <span className="text-paper/80">100% free to join</span>
+          <span className="hidden text-dim-2 sm:inline" aria-hidden>·</span>
+          <span className="hidden text-bronze sm:inline">Weekly speaking battles, circles and leader talks</span>
+        </p>
+      </div>
+      <nav aria-label="Main" className={cx("glass mx-3 flex h-16 items-center gap-3 rounded-2xl pl-3 pr-2 transition-all duration-500 sm:mx-6 xl:mx-auto xl:max-w-6xl", scrolled ? "mt-2" : "mt-3")}>
+        <a href="#top" aria-label="InteractUp home" className="flex items-center gap-3 rounded-xl py-1.5 pr-2">
+          <Logo />
+          <span className="hidden border-l border-white/10 pl-3 font-mono text-[10px] uppercase tracking-[0.28em] text-dim-2 xl:block">Step on stage</span>
+        </a>
+        <ul className="mx-auto hidden items-center gap-0.5 rounded-xl border border-white/5 bg-black/25 p-1 font-mono text-[12px] lg:flex">
           {NAV.map((n) => (
-            <li key={n.href}><a href={n.href} className="transition hover:text-paper">{n.label}</a></li>
+            <li key={n.href}>
+              <a href={n.href} aria-current={active === n.href.slice(1) ? "true" : undefined}
+                className={cx("block rounded-lg px-3 py-1.5 transition", active === n.href.slice(1) ? "bg-white/10 text-paper shadow-[inset_0_0_0_1px_rgba(255,236,210,.08)]" : "text-dim hover:bg-white/5 hover:text-paper")}>
+                {n.label}
+              </a>
+            </li>
           ))}
         </ul>
-        <div className="ml-auto flex items-center gap-2">
-          <button onClick={onSearch} className="hidden items-center gap-2 rounded-full border border-white/10 px-3.5 py-2 text-sm text-dim transition hover:border-white/30 hover:text-paper sm:flex" aria-label="Search everything (Ctrl or Cmd + K)">
-            <Search className="size-4" aria-hidden /> Find anything
-            <kbd className="ml-1 flex items-center gap-0.5 rounded border border-white/10 px-1.5 font-mono text-[10px]"><Command className="size-3" aria-hidden />K</kbd>
+        <div className="ml-auto flex items-center gap-2 lg:ml-0">
+          <button onClick={onSearch} className="hidden items-center gap-2 rounded-xl border border-white/10 bg-black/20 px-3 py-2 text-sm text-dim transition hover:border-white/25 hover:text-paper sm:flex" aria-label="Search everything (Ctrl or Cmd + K)">
+            <Search className="size-4" aria-hidden /> <span className="hidden md:inline">Find</span>
+            <kbd className="flex items-center gap-0.5 rounded border border-white/10 px-1.5 font-mono text-[10px]"><Command className="size-3" aria-hidden />K</kbd>
           </button>
-          <a {...ext} href={LINKS.whatsapp} className="hidden rounded-full bg-paper px-4 py-2 text-sm font-medium text-ink transition hover:bg-spot sm:inline-flex">Join free</a>
-          <button onClick={() => setOpen(true)} className="grid size-10 place-items-center rounded-full border border-white/10 lg:hidden" aria-label="Open menu" aria-expanded={open}>
+          <a {...ext} href={LINKS.whatsapp} className="hidden items-center gap-1.5 rounded-xl border border-spot-2/50 bg-ink px-4 py-2 text-sm font-medium text-paper shadow-[0_6px_20px_rgba(0,0,0,.6)] transition hover:bg-paper hover:text-ink sm:inline-flex">Join free <ArrowRight className="size-4" aria-hidden /></a>
+          <button onClick={() => setOpen(true)} className="grid size-11 place-items-center rounded-xl border border-white/10 lg:hidden" aria-label="Open menu" aria-expanded={open}>
             <Menu className="size-5" aria-hidden />
           </button>
         </div>
@@ -57,18 +90,20 @@ export function Nav({ onSearch }: { onSearch: () => void }) {
           <motion.div role="dialog" aria-modal="true" aria-label="Menu" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 flex flex-col bg-ink px-6 py-5 lg:hidden">
             <div className="flex items-center justify-between">
               <Logo />
-              <button onClick={() => setOpen(false)} className="grid size-10 place-items-center rounded-full border border-white/10" aria-label="Close menu"><X className="size-5" aria-hidden /></button>
+              <button onClick={() => setOpen(false)} className="grid size-11 place-items-center rounded-xl border border-white/10" aria-label="Close menu"><X className="size-5" aria-hidden /></button>
             </div>
             <ul className="mt-12 space-y-2">
               {NAV.map((n, i) => (
                 <motion.li key={n.href} initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.05 * i }}>
-                  <a href={n.href} onClick={() => setOpen(false)} className="display block py-2 text-4xl">{n.label}</a>
+                  <a href={n.href} onClick={() => setOpen(false)} className="display flex items-baseline gap-4 py-2 text-4xl">
+                    <span className="font-mono text-xs text-spot">0{i + 1}</span>{n.label}
+                  </a>
                 </motion.li>
               ))}
             </ul>
             <div className="mt-auto grid gap-3">
-              <button onClick={() => { setOpen(false); onSearch(); }} className="rounded-full border border-white/15 py-3.5 text-dim">Find a programme or form</button>
-              <a {...ext} href={LINKS.whatsapp} className="rounded-full bg-spot py-3.5 text-center font-medium text-ink">Join free on WhatsApp</a>
+              <button onClick={() => { setOpen(false); onSearch(); }} className="rounded-xl border border-white/15 py-3.5 text-dim">Find a programme or form</button>
+              <a {...ext} href={LINKS.whatsapp} className="rounded-xl bg-paper py-3.5 text-center font-medium text-ink">Join free on WhatsApp</a>
             </div>
           </motion.div>
         )}
@@ -77,42 +112,112 @@ export function Nav({ onSearch }: { onSearch: () => void }) {
   );
 }
 
+function Dial() {
+  const ticks = Array.from({ length: 60 }, (_, i) => i);
+  return (
+    <a href="#booth" aria-label="Open the 30-second speaker booth" className="group relative mx-auto block aspect-square w-full max-w-[380px]">
+      <div className="absolute -inset-10 rounded-full bg-[radial-gradient(circle,rgba(212,168,115,.22),transparent_65%)] blur-2xl" aria-hidden />
+      <div className="gild-ring absolute inset-0 rounded-full p-[9px] shadow-[0_40px_80px_-30px_rgba(0,0,0,.95)]" aria-hidden>
+        <div className="h-full w-full rounded-full bg-[radial-gradient(circle_at_50%_32%,#2c2018,#0e0906_72%)] shadow-[inset_0_0_0_1px_rgba(255,236,210,.14),inset_0_14px_40px_rgba(0,0,0,.85)]" />
+      </div>
+      <svg viewBox="0 0 200 200" className="absolute inset-0 h-full w-full" aria-hidden>
+        {ticks.map((i) => {
+          const major = i % 5 === 0;
+          const a = (i / 60) * Math.PI * 2;
+          const r1 = major ? 76 : 80, r2 = 84;
+          return <line key={i} x1={100 + r1 * Math.sin(a)} y1={100 - r1 * Math.cos(a)} x2={100 + r2 * Math.sin(a)} y2={100 - r2 * Math.cos(a)} stroke="rgba(241,220,182,.55)" strokeWidth={major ? 1 : 0.5} />;
+        })}
+        <g className="origin-center animate-[spin_30s_linear_infinite]" style={{ transformBox: "view-box" }}>
+          <circle cx="100" cy="16" r="2.2" fill="#f7ead3" />
+          <circle cx="100" cy="16" r="6" fill="rgba(247,234,211,.25)" />
+        </g>
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+        <span className="label text-[10px] text-dim">Your first stage</span>
+        <span className="display gild mt-3 text-7xl leading-none tabular-nums">0:30</span>
+        <span className="mt-2 font-mono text-[10px] uppercase tracking-[0.3em] text-dim-2">seconds · one topic</span>
+        <span className="mt-6 flex items-center gap-2 rounded-full border border-spot/30 px-3 py-1 font-mono text-[11px] text-spot transition group-hover:border-spot group-hover:bg-spot/10">Step on stage <ArrowRight className="size-3.5" aria-hidden /></span>
+      </div>
+    </a>
+  );
+}
+
+const SPEC = [
+  ["Membership", "100% free"],
+  ["Open to", "Students · Pros · Founders"],
+  ["Formats", "JAM · Debate · Theatre"],
+];
+
 export function Hero() {
   const reduced = useReducedMotion();
+  const ease = [0.22, 1, 0.36, 1] as const;
+  const { scrollY } = useScroll();
+  const lift = useTransform(scrollY, [0, 700], [0, reduced ? 0 : -90]);
+  const fade = useTransform(scrollY, [0, 600], [1, reduced ? 1 : 0.15]);
+  const dialY = useTransform(scrollY, [0, 700], [0, reduced ? 0 : -40]);
   return (
     <section id="top" aria-labelledby="hero-title" className="grain relative isolate flex min-h-[100svh] flex-col overflow-hidden">
       <StageCanvas reduced={reduced} />
-      <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col px-5 pt-28 pb-10 sm:px-8 sm:pt-36">
-        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2, duration: 1 }} className="label flex items-center gap-3 text-spot">
-          <span className="h-px w-8 bg-spot" /> Global & pan-India · 6,000+ members · 45+ campuses
-        </motion.p>
-        <h1 id="hero-title" className="display mt-6 max-w-5xl text-[clamp(2.8rem,8.4vw,7.6rem)] leading-[0.9]">
-          <motion.span className="block" initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}>
-            You don't have to be great to start.
-          </motion.span>
-          <motion.span className="display-wonk block italic text-spot" initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}>
-            But you have to start to be great.
-          </motion.span>
-        </h1>
-        <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45, duration: 0.9 }} className="mt-8 max-w-xl text-lg leading-relaxed text-paper/80">
-          A 100% free public speaking and leadership community for students in every discipline, working professionals and founders. Beat stage fear, master impromptu speaking and debate, run live industry projects, and connect worldwide.
-        </motion.p>
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6, duration: 0.9 }} className="mt-10 flex flex-wrap items-center gap-3">
-          <a href="#booth" className="group inline-flex items-center gap-3 rounded-full bg-spot px-6 py-4 font-medium text-ink transition hover:bg-spot-2">
-            Take the 30-second stage
-            <ArrowRight className="size-5 transition group-hover:translate-x-1" aria-hidden />
-          </a>
-          <a {...ext} href={LINKS.whatsapp} className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-ink/40 px-6 py-4 font-medium backdrop-blur transition hover:border-paper">
-            Join the community <ArrowUpRight className="size-4" aria-hidden />
-          </a>
+      <div aria-hidden className="beam pointer-events-none absolute inset-0" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(18,12,8,.85)_0%,rgba(18,12,8,.45)_45%,transparent_75%)]" />
+      <motion.div style={{ y: lift, opacity: fade }} className="relative mx-auto grid w-full max-w-7xl flex-1 items-center gap-14 px-5 pt-36 pb-12 sm:px-8 sm:pt-44 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)]">
+        <div>
+          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2, duration: 1 }} className="label flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="font-semibold text-ember">InteractUp</span><span className="text-paper/70">presents · Global & pan-India</span>
+          </motion.p>
+          <h1 id="hero-title" className="display mt-6 text-[clamp(3rem,7.2vw,6.6rem)] leading-[0.92]">
+            <span className="sr-only">You don't have to be great to start. But you have to start to be great.</span>
+            <SplitWords text="You don't have to be great to start." className="block" delay={0.1} />
+            <SplitWords text="But you have to start to be great." className="display-wonk block pb-2" wordClassName="gild pr-[0.06em]" delay={0.5} />
+          </h1>
+          <motion.div aria-hidden initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 0.5, duration: 0.8, ease }} className="mt-7 h-px w-16 origin-left bg-spot/80" />
+          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.55, duration: 0.9 }} className="mt-6 max-w-xl font-mono text-[12px] uppercase leading-loose tracking-[0.3em] text-paper/90">
+            Beat stage fear. Speak impromptu. Lead with confidence.
+          </motion.p>
+          <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6, duration: 0.9 }} className="mt-6 max-w-xl text-lg leading-relaxed text-paper/80">
+            A 100% free public speaking and leadership community for students in every discipline, working professionals and founders. Beat stage fear, master impromptu speaking and debate, run live industry projects, and connect worldwide.
+          </motion.p>
+          <motion.ul initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7, duration: 0.9 }} className="mt-7 flex flex-wrap gap-x-6 gap-y-2 text-sm text-paper/85">
+            <li className="flex items-center gap-2"><Globe className="size-4 text-spot" aria-hidden />Global & pan-India</li>
+            <li className="flex items-center gap-2"><Users className="size-4 text-spot" aria-hidden />6,000+ members</li>
+            <li className="flex items-center gap-2"><Ticket className="size-4 text-spot" aria-hidden />Free, always</li>
+          </motion.ul>
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8, duration: 0.9 }} className="mt-9 flex flex-wrap items-center gap-3">
+            <a href="#booth" className="press group inline-flex items-center gap-3 rounded-xl bg-paper px-6 py-3.5 font-medium text-ink shadow-[0_10px_30px_-10px_rgba(241,220,182,.45)] transition hover:bg-spot-2">
+              Take the 30-second stage
+              <ArrowRight className="size-5 transition group-hover:translate-x-1" aria-hidden />
+            </a>
+            <a {...ext} href={LINKS.whatsapp} className="press inline-flex items-center gap-2 rounded-xl border border-white/15 bg-ink-2/70 px-6 py-3.5 font-medium backdrop-blur transition hover:border-spot/60">
+              Join the community <ArrowUpRight className="size-4" aria-hidden />
+            </a>
+          </motion.div>
+          <motion.a initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.95, duration: 0.9 }} href="#circles" className="group mt-4 flex max-w-md items-center gap-4 rounded-xl border border-spot/25 bg-ink/40 px-4 py-3 backdrop-blur transition hover:border-spot/60">
+            <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-spot/30 text-spot"><BookOpen className="size-4" aria-hidden /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-medium">13 ecosystems, one roof</span>
+              <span className="block truncate font-mono text-[11px] text-dim">Speaking · careers · startups · wellbeing · global</span>
+            </span>
+            <ArrowRight className="size-4 text-dim transition group-hover:translate-x-1 group-hover:text-spot" aria-hidden />
+          </motion.a>
+        </div>
+        <motion.div initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.4, duration: 1.2, ease }} style={{ y: dialY }} className="hidden lg:block">
+          <Dial />
+          <dl className="mx-auto mt-10 max-w-[380px] divide-y divide-white/10 border-y border-white/10 font-mono text-[11px]">
+            {SPEC.map(([k, v], i) => (
+              <div key={k} className="flex items-center justify-between py-2.5">
+                <dt className="uppercase tracking-[0.24em] text-dim-2">{k}</dt>
+                <dd className={i === SPEC.length - 1 ? "text-spot" : "text-paper"}>{v}</dd>
+              </div>
+            ))}
+          </dl>
         </motion.div>
-        <p className="mt-6 hidden text-sm text-dim md:block">Move your cursor. The spotlight finds the people already in the room.</p>
-
-        <dl className="mt-auto grid grid-cols-2 gap-x-6 gap-y-6 border-t border-white/10 pt-8 md:grid-cols-4">
+      </motion.div>
+      <div className="relative mx-auto w-full max-w-7xl px-5 pb-10 sm:px-8">
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-6 border-t border-white/10 pt-8 md:grid-cols-4">
           {STATS.map((s) => (
             <div key={s.label} className="flex flex-col-reverse">
-              <dt className="text-sm text-dim">{s.label}</dt>
-              <dd className="display text-4xl sm:text-5xl">{s.value}</dd>
+              <dt className="mt-1 font-mono text-[11px] uppercase tracking-[0.2em] text-dim">{s.label}</dt>
+              <dd className="display text-5xl sm:text-6xl">{s.value}</dd>
             </div>
           ))}
         </dl>
@@ -124,11 +229,11 @@ export function Hero() {
 export function Marquee() {
   const items = [...FORMATS, ...FORMATS];
   return (
-    <div className="relative overflow-hidden bg-spot py-4 text-ink" aria-label="Formats we practise">
+    <div className="relative overflow-hidden border-y border-spot/20 bg-ink-2 py-4 text-spot-2" aria-label="Formats we practise">
       <ul className="animate-marquee flex w-max gap-10 whitespace-nowrap">
         {items.map((f, i) => (
           <li key={i} aria-hidden={i >= FORMATS.length} className="display flex items-center gap-10 text-2xl italic">
-            {f}<span className="text-curtain not-italic">✦</span>
+            {f}<span className="not-italic text-bronze">✦</span>
           </li>
         ))}
       </ul>
