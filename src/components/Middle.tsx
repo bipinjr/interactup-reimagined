@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type PointerEvent } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { ArrowUpRight, Check, Pause, Trophy, X } from "lucide-react";
 import { CITIES, ECOSYSTEMS, GOALS, LADDER, NOW_ON_STAGE, PATHWAYS, type Eco, type Goal } from "../data";
@@ -8,6 +8,12 @@ import Booth from "./Booth";
 
 const wrap = "mx-auto max-w-7xl px-5 sm:px-8";
 
+function glowMove(e: PointerEvent<HTMLElement>) {
+  const r = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+  e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+}
+
 export function NowOnStage() {
   return (
     <section aria-labelledby="now-title" className="py-24 sm:py-32">
@@ -16,7 +22,8 @@ export function NowOnStage() {
         <ol className="grid gap-5 md:grid-cols-3">
           {NOW_ON_STAGE.map((n, i) => (
             <Reveal key={n.title} delay={i * 0.08}>
-              <li className="group ticket relative flex h-full flex-col rounded-2xl bg-ink-3 p-7 transition duration-500 hover:-translate-y-1 hover:bg-[#30241b]">
+              <li onPointerMove={glowMove} className="glow group ticket relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/[.06] bg-ink-3 p-7 transition-[transform,background-color,border-color] duration-500 ease-[cubic-bezier(.23,1,.32,1)] hover:-translate-y-1.5 hover:border-spot/25 hover:bg-[#2a1f17]">
+                <span aria-hidden className="pointer-events-none absolute -right-3 -top-6 select-none font-display text-[7.5rem] italic leading-none text-white/[.035] transition duration-700 group-hover:text-spot/10">0{i + 1}</span>
                 <div className="flex items-center justify-between">
                   <span className="label text-spot">{n.tag}</span>
                   <span className="font-mono text-xs text-dim-2">No. 0{i + 1}</span>
