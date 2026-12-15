@@ -55,7 +55,9 @@ export default function App() {
   const path = usePath();
   const reduced = useReducedMotion();
   const [ready, setReady] = useState(false);
-  const introDone = useCallback(() => setReady(true), []);
+  const pageReady = useCallback(() => setReady(true), []);
+  const [introGone, setIntroGone] = useState(false);
+  const introDone = useCallback(() => setIntroGone(true), []);
   useLinkInterceptor();
 
   useEffect(() => {
@@ -70,8 +72,8 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (ready && window.location.hash) setTimeout(() => scrollToHash(window.location.hash.slice(1), false), 80);
-  }, [ready]);
+    if (introGone && window.location.hash) setTimeout(() => scrollToHash(window.location.hash.slice(1), false), 80);
+  }, [introGone]);
 
   useEffect(() => {
     document.title = PAGES.find((p) => p.path === path)?.title ?? "Page not found · InteractUp";
@@ -104,7 +106,7 @@ export default function App() {
         </motion.main>
       </AnimatePresence>
       {ready && <Footer />}
-      <Intro onDone={introDone} />
+      <Intro onReady={pageReady} onDone={introDone} />
       <CommandPalette open={search} onClose={() => setSearch(false)} />
     </>
   );
