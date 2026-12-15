@@ -4,7 +4,7 @@ import { ArrowRight, ArrowUpRight, BookOpen, Command, Globe, Menu, Search, Ticke
 import { ECOSYSTEMS, FORMATS, LINKS, LOGO, PORTAL, STATS } from "../data";
 import { cx, ext, useReducedMotion } from "../lib";
 import StageCanvas from "./StageCanvas";
-import { Img, SplitWords } from "./ui";
+import { FlapText, Img, SplitWords } from "./ui";
 import { PAGES, goTo, usePath } from "../router";
 
 const NAV = PAGES.filter((p) => p.path !== "/").map((p) => ({ href: p.path, label: p.label }));
@@ -202,7 +202,7 @@ export function Hero() {
           {STATS.map((s) => (
             <div key={s.label} className="flex flex-col-reverse">
               <dt className="mt-1 font-mono text-[11px] uppercase tracking-[0.2em] text-dim">{s.label}</dt>
-              <dd className="display text-5xl sm:text-6xl">{s.value}</dd>
+              <dd className="display text-5xl sm:text-6xl"><FlapText text={s.value} /></dd>
             </div>
           ))}
         </dl>
