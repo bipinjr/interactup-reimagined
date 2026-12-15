@@ -128,7 +128,7 @@ export function Ecosystems({ head = true }: { head?: boolean }) {
 
 function EcoCard({ e, open, onToggle }: { e: Eco; open: boolean; onToggle: () => void }) {
   return (
-    <motion.li layout id={`eco-${e.id}`} initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+    <motion.li layout id={`eco-${e.id}`} style={{ scrollMarginTop: 96 }} initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
       className={cx("scroll-mt-24 overflow-hidden rounded-2xl border transition-colors", open ? "border-ink bg-ink text-paper sm:col-span-2 lg:row-span-2" : "border-ink/15 bg-paper-2/40 hover:border-ink/50")}>
       {ecoMedia(e.id) && <MotionVideo poster={ecoMedia(e.id)!.poster} src={ecoMedia(e.id)!.video} label={`${e.name} clip from InteractUp`} className={cx("w-full", open ? "aspect-[16/9]" : "aspect-[16/10]")} />}
       <button onClick={onToggle} aria-expanded={open} className="flex w-full items-start justify-between gap-4 p-6 text-left">
