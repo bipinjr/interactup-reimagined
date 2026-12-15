@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Minus, Plus, X } from "lucide-react";
 import { BULLETIN, CAMPUS_BENEFITS, COMMITTEE, FAQ, GALLERY, LINKS, PORTAL, type GalleryItem } from "../data";
@@ -54,12 +55,22 @@ export function Gallery({ head = true }: { head?: boolean }) {
 }
 
 function Lightbox({ g, onClose, onStep }: { g: GalleryItem; onClose: () => void; onStep: (d: number) => void }) {
-  return (
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      else if (e.key === "ArrowRight") onStep(1);
+      else if (e.key === "ArrowLeft") onStep(-1);
+    };
+    window.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = prev; };
+  }, [onClose, onStep]);
+  return createPortal(
     <motion.div role="dialog" aria-modal="true" aria-label={g.title} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[70] grid place-items-center bg-ink/90 p-4 backdrop-blur-sm" onClick={onClose}
-      onKeyDown={(e) => { if (e.key === "Escape") onClose(); if (e.key === "ArrowRight") onStep(1); if (e.key === "ArrowLeft") onStep(-1); }}>
+      className="fixed inset-0 z-[80] grid place-items-center overflow-y-auto bg-ink/95 p-4" onClick={onClose}>
       <motion.div initial={{ y: 20, scale: 0.98 }} animate={{ y: 0, scale: 1 }} className="relative grid w-full max-w-5xl overflow-hidden rounded-3xl bg-ink-2 md:grid-cols-[1.4fr_1fr]" onClick={(e) => e.stopPropagation()}>
-        <Img src={g.img} alt={g.title} className="h-full max-h-[70vh] w-full object-cover" fallback={<div className="aspect-[4/3] bg-ink-3" />} />
+        <Img src={g.img} alt={g.title} className="h-full max-h-[60vh] w-full object-contain bg-ink md:max-h-[80vh]" fallback={<div className="aspect-[4/3] bg-ink-3" />} />
         <div className="flex flex-col p-7">
           <p className="label text-spot">{g.cat}</p>
           <h3 className="display mt-3 text-3xl">{g.title}</h3>
@@ -71,7 +82,8 @@ function Lightbox({ g, onClose, onStep }: { g: GalleryItem; onClose: () => void;
           </div>
         </div>
       </motion.div>
-    </motion.div>
+    </motion.div>,
+    document.body,
   );
 }
 

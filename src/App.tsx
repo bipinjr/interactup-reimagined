@@ -97,15 +97,16 @@ export default function App() {
         )}
       </AnimatePresence>
       <AnimatePresence mode="wait" onExitComplete={afterExit} initial={false}>
-        <motion.main key={path} id="main" className="grain"
-          initial={reduced ? { opacity: 0 } : { opacity: 0, y: 18, filter: "blur(4px)" }}
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          exit={reduced ? { opacity: 0 } : { opacity: 0, y: -10, filter: "blur(4px)" }}
+        <motion.main key={path} id="main"
+          initial={reduced ? { opacity: 0 } : { opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0, transitionEnd: { transform: "none" } }}
+          exit={reduced ? { opacity: 0 } : { opacity: 0, y: -10 }}
           transition={{ duration: 0.45, ease: EASE_OUT }}>
           {ready && <Page path={path} />}
         </motion.main>
       </AnimatePresence>
       {ready && <Footer />}
+      <div aria-hidden className="grain-layer" />
       <Intro onReady={pageReady} onDone={introDone} />
       <CommandPalette open={search} onClose={() => setSearch(false)} />
     </>
