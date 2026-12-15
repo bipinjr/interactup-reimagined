@@ -1,4 +1,6 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import Intro from "./components/Intro";
+import { Playbook } from "./components/Book";
 import { AnimatePresence, motion } from "motion/react";
 import { CommandPalette, Hero, Marquee, Nav } from "./components/Top";
 import { BoothSection, Ecosystems, Finder, LiveProjects, NowOnStage, Pathways, Showreel, Streak } from "./components/Middle";
@@ -11,7 +13,7 @@ import { useReducedMotion } from "./lib";
 function Page({ path }: { path: string }): ReactNode {
   switch (path) {
     case "/":
-      return (<><Hero /><Marquee /><NowOnStage /><Showreel /><Explore /><Pathways /><Encore /></>);
+      return (<><Hero /><Marquee /><NowOnStage /><Showreel /><Explore /><Playbook /><Pathways /><Encore /></>);
     case "/booth":
       return (<>
         <PageHero index="01 · Speaker booth" kicker="Speaker booth" title="Thirty seconds." accent="Your stage." intro="Pick a topic, press record and talk. The booth listens in your browser and tells you your pace, filler words and how well you stayed on topic. Then find the circle that fits you." />
@@ -52,6 +54,8 @@ export default function App() {
   const [search, setSearch] = useState(false);
   const path = usePath();
   const reduced = useReducedMotion();
+  const [ready, setReady] = useState(false);
+  const introDone = useCallback(() => setReady(true), []);
   useLinkInterceptor();
 
   useEffect(() => {
@@ -62,9 +66,12 @@ export default function App() {
       }
     };
     window.addEventListener("keydown", onKey);
-    if (window.location.hash) scrollToHash(window.location.hash.slice(1), false);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+
+  useEffect(() => {
+    if (ready && window.location.hash) setTimeout(() => scrollToHash(window.location.hash.slice(1), false), 80);
+  }, [ready]);
 
   useEffect(() => {
     document.title = PAGES.find((p) => p.path === path)?.title ?? "Page not found · InteractUp";
@@ -93,10 +100,11 @@ export default function App() {
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           exit={reduced ? { opacity: 0 } : { opacity: 0, y: -10, filter: "blur(4px)" }}
           transition={{ duration: 0.45, ease: EASE_OUT }}>
-          <Page path={path} />
+          {ready && <Page path={path} />}
         </motion.main>
       </AnimatePresence>
-      <Footer />
+      {ready && <Footer />}
+      <Intro onDone={introDone} />
       <CommandPalette open={search} onClose={() => setSearch(false)} />
     </>
   );

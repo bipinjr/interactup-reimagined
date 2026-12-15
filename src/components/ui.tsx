@@ -103,3 +103,46 @@ export function MotionVideo({ poster, src, label, className }: { poster: string;
     </div>
   );
 }
+
+const FLAP = "0123456789+₹,";
+/** Split-flap style text: each character shuffles, then settles, when it scrolls into view. */
+export function FlapText({ text, className }: { text: string; className?: string }) {
+  const reduced = useReducedMotion();
+  const ref = useRef<HTMLSpanElement>(null);
+  const [shown, setShown] = useState(text);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || reduced) return;
+    let raf = 0;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      const start = performance.now();
+      const tick = (now: number) => {
+        const t = now - start;
+        let settled = true;
+        const out = text.split("").map((ch, i) => {
+          if (ch === " " || t > 350 + i * 110) return ch;
+          settled = false;
+          return FLAP[Math.floor((t / 55 + i * 3) % FLAP.length)];
+        }).join("");
+        setShown(out);
+        if (!settled) raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    }, { threshold: 0.6 });
+    io.observe(el);
+    return () => { io.disconnect(); cancelAnimationFrame(raf); };
+  }, [text, reduced]);
+  return (
+    <span ref={ref} className={cx("inline-flex gap-[0.04em]", className)}>
+      <span className="sr-only">{text}</span>
+      {shown.split("").map((ch, i) => (
+        <span key={i} aria-hidden className="relative inline-block min-w-[0.55em] text-center">
+          {ch}
+          <span className="pointer-events-none absolute inset-x-0 top-1/2 h-px bg-ink/70" />
+        </span>
+      ))}
+    </span>
+  );
+}
