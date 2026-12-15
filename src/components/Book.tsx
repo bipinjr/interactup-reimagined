@@ -29,7 +29,7 @@ const half = Math.ceil(FORMATS.length / 2);
 const eco = [ECOSYSTEMS.slice(0, 5), ECOSYSTEMS.slice(5, 9), ECOSYSTEMS.slice(9)];
 const portal = [PORTAL.slice(0, 3), PORTAL.slice(3, 6), PORTAL.slice(6)];
 
-const VOLUMES: Vol[] = [
+const BOOKS: Vol[] = [
   {
     n: "01", title: "Start here", sub: "Joining in three steps", leather: "#5b2416", h: 92,
     pages: [
@@ -239,10 +239,10 @@ function Cover({ vol, onOpen }: { vol: Vol; onOpen?: () => void }) {
   );
 }
 
-function Leaf({ front, back, dir, full, onDone }: { front: ReactNode; back: ReactNode; dir: 1 | -1; full: boolean; onDone: () => void }) {
+function Leaf({ front, back, dir, full }: { front: ReactNode; back: ReactNode; dir: 1 | -1; full: boolean }) {
   return (
     <motion.div className={cx("absolute inset-y-0 right-0 z-20", full ? "left-0" : "w-1/2")} style={{ transformOrigin: "left center", transformStyle: "preserve-3d" }}
-      initial={{ rotateY: dir > 0 ? 0 : -180 }} animate={{ rotateY: dir > 0 ? -180 : 0 }} transition={{ duration: 0.85, ease: FLIP_EASE }} onAnimationComplete={onDone}>
+      initial={{ rotateY: dir > 0 ? 0 : -180 }} animate={{ rotateY: dir > 0 ? -180 : 0 }} transition={{ duration: 0.85, ease: FLIP_EASE }}>
       <div className="absolute inset-0" style={{ backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" }}>
         {front}
         <motion.div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-l from-black/30 to-transparent" initial={{ opacity: dir > 0 ? 0 : 0.6 }} animate={{ opacity: dir > 0 ? 0.6 : 0 }} transition={{ duration: 0.85, ease: FLIP_EASE }} />
@@ -282,21 +282,26 @@ function Book({ vol }: { vol: Vol }) {
     if (reduced) { setS(t); return; }
     setFlip(d);
   }, [flip, s, max, reduced]);
-  const done = () => { setS((x) => x + flip); setFlip(0); };
+  // Settle the page on a timer instead of the animation callback, which some browsers never fire.
+  useEffect(() => {
+    if (!flip) return;
+    const t = window.setTimeout(() => { setS((x) => x + flip); setFlip(0); }, 880);
+    return () => window.clearTimeout(t);
+  }, [flip]);
 
   let left: ReactNode = null, right: ReactNode = null, leaf: ReactNode = null;
   if (single) {
     const at = (i: number) => (i < 0 ? <Cover vol={vol} onOpen={() => go(1)} /> : page(i, "r"));
     right = at(flip === 1 ? s + 1 : s);
-    if (flip === 1) leaf = <Leaf full dir={1} front={at(s)} back={<Paper side="l" vol={vol} />} onDone={done} />;
-    if (flip === -1) leaf = <Leaf full dir={-1} front={at(s - 1)} back={<Paper side="l" vol={vol} />} onDone={done} />;
+    if (flip === 1) leaf = <Leaf full dir={1} front={at(s)} back={<Paper side="l" vol={vol} />} />;
+    if (flip === -1) leaf = <Leaf full dir={-1} front={at(s - 1)} back={<Paper side="l" vol={vol} />} />;
   } else {
     const L = (k: number) => (k < 0 ? null : page(2 * k, "l"));
     const R = (k: number) => (k < 0 ? <Cover vol={vol} onOpen={() => go(1)} /> : page(2 * k + 1, "r"));
     left = L(flip === -1 ? s - 1 : s);
     right = R(flip === 1 ? s + 1 : s);
-    if (flip === 1) leaf = <Leaf full={false} dir={1} front={R(s)} back={L(s + 1)} onDone={done} />;
-    if (flip === -1) leaf = <Leaf full={false} dir={-1} front={R(s - 1)} back={L(s)} onDone={done} />;
+    if (flip === 1) leaf = <Leaf full={false} dir={1} front={R(s)} back={L(s + 1)} />;
+    if (flip === -1) leaf = <Leaf full={false} dir={-1} front={R(s - 1)} back={L(s)} />;
   }
   const closed = s === -1 && flip === 0;
   const total = single ? pages.length : max + 1;
@@ -345,7 +350,7 @@ export function Playbook() {
         <div className="grid items-center gap-14 lg:grid-cols-[300px_minmax(0,1fr)]">
           <div>
             <div role="tablist" aria-label="Playbook books" className="relative flex h-[300px] items-end justify-center gap-2 px-2">
-              {VOLUMES.map((v, i) => {
+              {BOOKS.map((v, i) => {
                 const on = i === vol;
                 return (
                   <motion.button key={v.n} type="button" role="tab" aria-selected={on} aria-label={`Book ${v.n}: ${v.title}`} onClick={() => setVol(i)}
@@ -367,17 +372,17 @@ export function Playbook() {
             <div aria-hidden className="mx-auto h-3 w-full max-w-[320px] rounded-sm bg-gradient-to-b from-[#5a3b22] to-[#2a1a0f] shadow-[0_14px_30px_-10px_rgba(0,0,0,.9)]" />
             <AnimatePresence mode="wait" initial={false}>
               <motion.div key={vol} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.35, ease: EASE_OUT }} className="mt-8 text-center lg:text-left">
-                <p className="font-mono text-xs text-spot">Book {VOLUMES[vol].n}</p>
-                <p className="display mt-1 text-3xl">{VOLUMES[vol].title}</p>
-                <p className="mt-1 text-sm text-dim">{VOLUMES[vol].sub} · {VOLUMES[vol].pages.length} pages</p>
+                <p className="font-mono text-xs text-spot">Book {BOOKS[vol].n}</p>
+                <p className="display mt-1 text-3xl">{BOOKS[vol].title}</p>
+                <p className="mt-1 text-sm text-dim">{BOOKS[vol].sub} · {BOOKS[vol].pages.length} pages</p>
               </motion.div>
             </AnimatePresence>
           </div>
           <AnimatePresence mode="wait" initial={false}>
-            <motion.div key={vol} role="tabpanel" aria-label={`Book ${VOLUMES[vol].n}: ${VOLUMES[vol].title}`}
+            <motion.div key={vol} role="tabpanel" aria-label={`Book ${BOOKS[vol].n}: ${BOOKS[vol].title}`}
               initial={reduced ? { opacity: 0 } : { opacity: 0, y: 40, rotateX: 12, scale: 0.96 }} animate={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }} exit={reduced ? { opacity: 0 } : { opacity: 0, y: -24, scale: 0.97 }}
               transition={{ duration: 0.55, ease: EASE_OUT }} style={{ transformPerspective: 1400 }}>
-              <Book vol={VOLUMES[vol]} />
+              <Book vol={BOOKS[vol]} />
             </motion.div>
           </AnimatePresence>
         </div>

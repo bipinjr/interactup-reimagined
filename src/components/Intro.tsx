@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { LOGO } from "../data";
+import { cx } from "../lib";
 import { EASE_OUT } from "./ui";
 
 const WORD = "InteractUp".split("");
@@ -44,9 +45,9 @@ export default function Intro({ onDone }: { onDone: () => void }) {
                 </defs>
               </svg>
               <motion.div initial={{ scale: 0.6, opacity: 0, filter: "blur(8px)" }} animate={{ scale: 1, opacity: 1, filter: "blur(0px)" }} transition={{ delay: 0.2, duration: 0.8, ease: EASE_OUT }}
-                className="grid size-20 place-items-center rounded-full bg-ink-2 shadow-[0_0_60px_-8px_rgba(212,168,115,.5)]">
+                className={cx("grid size-20 place-items-center overflow-hidden rounded-full shadow-[0_0_60px_-8px_rgba(212,168,115,.5)] ring-1 ring-spot/40", logoOk ? "bg-white" : "bg-ink-2")}>
                 {logoOk
-                  ? <img src={LOGO} alt="" className="size-14 object-contain" onError={() => setLogoOk(false)} />
+                  ? <img src={LOGO} alt="" className="size-[4.25rem] object-contain" onError={() => setLogoOk(false)} />
                   : <span className="display text-4xl text-spot">i</span>}
               </motion.div>
             </div>
