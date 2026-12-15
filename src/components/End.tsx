@@ -10,7 +10,7 @@ import { PAGES } from "../router";
 const wrap = "mx-auto max-w-7xl px-5 sm:px-8";
 const CATS = ["All", ...Array.from(new Set(GALLERY.map((g) => g.cat)))];
 
-export function Gallery() {
+export function Gallery({ head = true }: { head?: boolean }) {
   const [cat, setCat] = useState("All");
   const [open, setOpen] = useState<number | null>(null);
   const items = cat === "All" ? GALLERY : GALLERY.filter((g) => g.cat === cat);
@@ -20,7 +20,7 @@ export function Gallery() {
   return (
     <section id="archive" aria-labelledby="archive-title" className="scroll-mt-16 py-24 sm:py-32">
       <div className={wrap}>
-        <SectionHead id="archive-title" act="Act IV · The archive" title={<>Every week, <em className="display-wonk text-spot">a new stage.</em></>} intro="Leader talks, speaking battles and workshops from the community's recent seasons." />
+        {head ? <SectionHead id="archive-title" act="Act IV · The archive" title={<>Every week, <em className="display-wonk text-spot">a new stage.</em></>} intro="Leader talks, speaking battles and workshops from the community's recent seasons." /> : null}
         <div role="tablist" aria-label="Filter the archive" className="mb-8 flex flex-wrap gap-2">
           {CATS.map((c) => (
             <button key={c} role="tab" aria-selected={cat === c} onClick={() => { setCat(c); setOpen(null); }}
@@ -75,14 +75,14 @@ function Lightbox({ g, onClose, onStep }: { g: GalleryItem; onClose: () => void;
   );
 }
 
-export function Campus() {
+export function Campus({ head = true }: { head?: boolean }) {
   const [students, setStudents] = useState(40);
   const [days, setDays] = useState(4);
   const total = students * days * 3000;
   return (
     <section id="campus" aria-labelledby="campus-title" className="on-paper scroll-mt-16 bg-paper py-24 text-ink sm:py-32">
       <div className={wrap}>
-        <SectionHead light id="campus-title" act="Act V · For campuses" title={<>Bring the stage <em className="display-wonk text-curtain">to your college.</em></>} intro="Official InteractUp College Chapters get competitions, research collaboration, live projects, internships and international delegations." />
+        {head ? <SectionHead light id="campus-title" act="Act V · For campuses" title={<>Bring the stage <em className="display-wonk text-curtain">to your college.</em></>} intro="Official InteractUp College Chapters get competitions, research collaboration, live projects, internships and international delegations." /> : null}
         <ol className="grid gap-px overflow-hidden rounded-3xl border border-ink/15 bg-ink/15 sm:grid-cols-2 lg:grid-cols-4">
           {CAMPUS_BENEFITS.map((b, i) => (
             <li key={b.title} className={cx("flex flex-col bg-paper p-6 transition hover:bg-paper-2", i === 0 && "lg:col-span-2 lg:row-span-2 lg:p-9")}>
@@ -128,11 +128,11 @@ export function Campus() {
   );
 }
 
-export function Committee() {
+export function Committee({ head = true }: { head?: boolean }) {
   return (
     <section id="company" aria-labelledby="company-title" className="scroll-mt-16 py-24 sm:py-32">
       <div className={wrap}>
-        <SectionHead id="company-title" act="Act VI · The company" title={<>The people <em className="display-wonk text-spot">behind the curtain.</em></>} intro="The student committee that runs the circles, battles and meetups." />
+        {head ? <SectionHead id="company-title" act="Act VI · The company" title={<>The people <em className="display-wonk text-spot">behind the curtain.</em></>} intro="The student committee that runs the circles, battles and meetups." /> : null}
         <ul className="grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 lg:grid-cols-5">
           {COMMITTEE.map((m, i) => (
             <Reveal key={m.name} delay={(i % 5) * 0.05}>

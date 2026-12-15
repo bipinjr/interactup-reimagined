@@ -217,3 +217,16 @@ export const TOPICS = [
   "Should every student learn to code?",
   "Is a gap year a risk or an investment?",
 ];
+
+/** Original motion clips and posters from interactup.in, one per initiative. */
+const MEDIA_SLUG: Record<string, string> = {
+  core: "core-community", fluency: "fluency", theatre: "theatre-group", inspire: "inspire-talk",
+  pros: "professionals", mind: "mind-nutrients", live: "live-projects", brand: "linkedin-branding",
+  blueprint: "blueprint-syndicate", startup: "startup-group", circle: "connect-circle",
+  social: "interactup-social", intl: "interactup-international",
+};
+export function ecoMedia(id: string) {
+  const slug = MEDIA_SLUG[id];
+  return slug ? { poster: `${ORIGIN}/assets/initiatives/${slug}.jpg`, video: `${ORIGIN}/assets/initiatives/${slug}.mp4` } : null;
+}
+export const SHOWREEL = ["fluency", "theatre", "inspire", "circle", "intl", "live", "startup", "social"];

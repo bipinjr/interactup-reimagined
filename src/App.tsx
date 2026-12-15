@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { CommandPalette, Hero, Marquee, Nav } from "./components/Top";
-import { BoothSection, Ecosystems, Finder, LiveProjects, NowOnStage, Pathways, Streak } from "./components/Middle";
+import { BoothSection, Ecosystems, Finder, LiveProjects, NowOnStage, Pathways, Showreel, Streak } from "./components/Middle";
 import { EASE_OUT, ScrollProgress } from "./components/ui";
 import { Bulletin, Campus, Committee, Encore, Footer, Gallery } from "./components/End";
 import { Channels, Explore, NextPage, NotFound, PageHero } from "./pages";
@@ -11,7 +11,7 @@ import { useReducedMotion } from "./lib";
 function Page({ path }: { path: string }): ReactNode {
   switch (path) {
     case "/":
-      return (<><Hero /><Marquee /><NowOnStage /><Explore /><Pathways /><Encore /></>);
+      return (<><Hero /><Marquee /><NowOnStage /><Showreel /><Explore /><Pathways /><Encore /></>);
     case "/booth":
       return (<>
         <PageHero index="01 · Speaker booth" kicker="Speaker booth" title="Thirty seconds." accent="Your stage." intro="Pick a topic, press record and talk. The booth listens in your browser and tells you your pace, filler words and how well you stayed on topic. Then find the circle that fits you." />
@@ -21,22 +21,22 @@ function Page({ path }: { path: string }): ReactNode {
       return (<>
         <PageHero index="02 · Programmes" kicker="Programmes" title="Thirteen ecosystems," accent="one roof." intro="Speaking circles, career tracks, live industry projects and global exchanges. Filter by what you came for, then climb the certificate streak ladder." />
         <div aria-hidden className="h-20 bg-paper sm:h-28" />
-        <Ecosystems /><LiveProjects /><Streak /><NextPage current={path} />
+        <Ecosystems head={false} /><LiveProjects /><Streak /><NextPage current={path} />
       </>);
     case "/campus":
       return (<>
         <PageHero index="03 · For campuses" kicker="For campuses" title="Bring the stage" accent="to your college." intro="Official InteractUp College Chapters get competitions, research collaboration, live projects, internships and international delegations. Estimate an immersion trip below." />
-        <Campus /><NextPage current={path} />
+        <Campus head={false} /><NextPage current={path} />
       </>);
     case "/gallery":
       return (<>
         <PageHero index="04 · Gallery" kicker="Gallery" title="Every week," accent="a new stage." intro="Leader talks, speaking battles and workshops from the community's recent seasons. Open any photo to see it full size." />
-        <Gallery /><NextPage current={path} />
+        <Gallery head={false} /><NextPage current={path} />
       </>);
     case "/committee":
       return (<>
         <PageHero index="05 · Committee" kicker="Committee" title="The people" accent="behind the curtain." intro="The student committee that runs the circles, battles and meetups across cities." />
-        <Committee /><NextPage current={path} />
+        <Committee head={false} /><NextPage current={path} />
       </>);
     case "/contact":
       return (<>

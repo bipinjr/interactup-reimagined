@@ -1,5 +1,5 @@
 import { motion, useReducedMotion, useScroll, useSpring } from "motion/react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cx } from "../lib";
 
 export const EASE_OUT = [0.23, 1, 0.32, 1] as const;
@@ -78,4 +78,28 @@ export function ScrollProgress() {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.4 });
   return <motion.div aria-hidden style={{ scaleX }} className="fixed inset-x-0 top-0 z-[70] h-[2px] origin-left bg-gradient-to-r from-bronze via-spot-2 to-spot" />;
+}
+
+/** Muted looping clip that only loads and plays while it is on screen. */
+export function MotionVideo({ poster, src, label, className }: { poster: string; src: string; label: string; className?: string }) {
+  const reduced = useReducedMotion();
+  const ref = useRef<HTMLVideoElement>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || reduced || failed) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { if (!v.src) v.src = src; v.play().catch(() => {}); }
+      else v.pause();
+    }, { threshold: 0.35 });
+    io.observe(v);
+    return () => io.disconnect();
+  }, [src, reduced, failed]);
+  return (
+    <div className={cx("relative overflow-hidden bg-ink-2", className)}>
+      <img src={poster} alt="" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" />
+      {!failed && <video ref={ref} muted loop playsInline preload="none" poster={poster} aria-label={label} onError={() => setFailed(true)} className="absolute inset-0 size-full object-cover" />}
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-black/5 to-transparent" />
+    </div>
+  );
 }

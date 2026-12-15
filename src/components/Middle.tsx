@@ -1,9 +1,9 @@
 import { useMemo, useState, type PointerEvent } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { ArrowUpRight, Check, Pause, Trophy, X } from "lucide-react";
-import { CITIES, ECOSYSTEMS, GOALS, LADDER, NOW_ON_STAGE, PATHWAYS, type Eco, type Goal } from "../data";
+import { CITIES, ECOSYSTEMS, GOALS, LADDER, NOW_ON_STAGE, PATHWAYS, SHOWREEL, ecoMedia, type Eco, type Goal } from "../data";
 import { cx, ext } from "../lib";
-import { Reveal, SectionHead } from "./ui";
+import { MotionVideo, Reveal, SectionHead } from "./ui";
 import Booth from "./Booth";
 
 const wrap = "mx-auto max-w-7xl px-5 sm:px-8";
@@ -94,16 +94,16 @@ export function Pathways() {
   );
 }
 
-export function Ecosystems() {
+export function Ecosystems({ head = true }: { head?: boolean }) {
   const [goal, setGoal] = useState<Goal | "all">("all");
   const [open, setOpen] = useState<string | null>(null);
   const shown = goal === "all" ? ECOSYSTEMS : ECOSYSTEMS.filter((e) => e.goals.includes(goal));
   return (
     <section id="circles" aria-labelledby="eco-title" className="on-paper scroll-mt-16 bg-paper pb-24 text-ink sm:pb-32">
       <div className={wrap}>
-        <div className="border-t border-ink/15 pt-20">
+        {head ? <div className="border-t border-ink/15 pt-20">
           <SectionHead light id="eco-title" act="13 ecosystems, one roof" title={<>Pick what you <em className="display-wonk text-curtain">came for.</em></>} intro="From beating stage fear to financial valuation, live industry projects and global exchanges. Filter by what you want, then open any card to apply." />
-        </div>
+        </div> : <h2 id="eco-title" className="sr-only">Programmes</h2>}
         <div role="group" aria-label="Filter by goal" className="mb-8 flex flex-wrap gap-2">
           {[{ id: "all" as const, label: "Everything" }, ...GOALS].map((g) => (
             <button key={g.id} onClick={() => { setGoal(g.id); setOpen(null); }} aria-pressed={goal === g.id}
@@ -130,6 +130,7 @@ function EcoCard({ e, open, onToggle }: { e: Eco; open: boolean; onToggle: () =>
   return (
     <motion.li layout id={`eco-${e.id}`} initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
       className={cx("scroll-mt-24 overflow-hidden rounded-2xl border transition-colors", open ? "border-ink bg-ink text-paper sm:col-span-2 lg:row-span-2" : "border-ink/15 bg-paper-2/40 hover:border-ink/50")}>
+      {ecoMedia(e.id) && <MotionVideo poster={ecoMedia(e.id)!.poster} src={ecoMedia(e.id)!.video} label={`${e.name} clip from InteractUp`} className={cx("w-full", open ? "aspect-[16/9]" : "aspect-[16/10]")} />}
       <button onClick={onToggle} aria-expanded={open} className="flex w-full items-start justify-between gap-4 p-6 text-left">
         <span>
           <span className={cx("label", open ? "text-spot" : "text-curtain")}>{e.kicker}</span>
@@ -327,6 +328,35 @@ export function Streak() {
           </div>
         </div>
       </div>
+    </section>
+  );
+}
+
+export function Showreel() {
+  const items = SHOWREEL.map((id) => ECOSYSTEMS.find((e) => e.id === id)!).filter(Boolean);
+  return (
+    <section aria-labelledby="reel-title" className="overflow-hidden border-y border-white/10 bg-ink-2/50 py-24 sm:py-32">
+      <div className={wrap}>
+        <SectionHead id="reel-title" act="In motion" title={<>Real rooms, <em className="display-wonk text-spot">real people.</em></>} intro="Clips from InteractUp's own circles, talks and drives. Scroll sideways, then open any one to see the programme." />
+      </div>
+      <ul className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 sm:gap-6 sm:px-8 xl:px-[max(2rem,calc((100vw-80rem)/2+2rem))]">
+        {items.map((e, i) => {
+          const m = ecoMedia(e.id)!;
+          return (
+            <li key={e.id} className="w-[72vw] shrink-0 snap-start sm:w-[300px] lg:w-[340px]">
+              <Reveal delay={0.05 * i}>
+                <a href={`/programmes#eco-${e.id}`} className="press group relative block overflow-hidden rounded-3xl border border-white/10">
+                  <MotionVideo poster={m.poster} src={m.video} label={`${e.name} clip from InteractUp`} className="aspect-[4/5] transition duration-700 group-hover:scale-[1.03]" />
+                  <span className="absolute inset-x-0 bottom-0 p-6">
+                    <span className="label text-spot-2">{e.kicker}</span>
+                    <span className="display mt-2 flex items-center justify-between gap-3 text-3xl text-paper">{e.name}<ArrowUpRight className="size-5 shrink-0 opacity-70 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100" aria-hidden /></span>
+                  </span>
+                </a>
+              </Reveal>
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }
